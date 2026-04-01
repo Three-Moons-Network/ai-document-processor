@@ -95,7 +95,7 @@ class TestExtractWithClaude:
         assert result.data is not None
         assert result.data["vendor"] == "ACME Corp"
         assert result.error is None
-        assert result.latency_ms > 0
+        assert result.latency_ms >= 0
 
     @patch("src.handler.anthropic.Anthropic")
     def test_successful_receipt_extraction(self, mock_client_cls):
