@@ -13,13 +13,11 @@ Supported document types:
 
 from __future__ import annotations
 
-import base64
-import io
 import json
 import logging
 import os
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 from uuid import uuid4
@@ -122,9 +120,11 @@ SYSTEM_PROMPTS: dict[str, str] = {
 # Data classes
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class DocumentRecord:
     """DynamoDB record for an extracted document."""
+
     document_id: str
     document_type: str
     s3_bucket: str
@@ -140,6 +140,7 @@ class DocumentRecord:
 @dataclass
 class ExtractionResult:
     """Result of document extraction."""
+
     success: bool
     data: dict[str, Any] | None
     error: str | None
@@ -149,6 +150,7 @@ class ExtractionResult:
 # ---------------------------------------------------------------------------
 # AWS Clients
 # ---------------------------------------------------------------------------
+
 
 def get_s3_client() -> boto3.client:
     """Get S3 client."""
@@ -169,6 +171,7 @@ def get_ses_client() -> boto3.client:
 # Core logic
 # ---------------------------------------------------------------------------
 
+
 def detect_document_type(s3_key: str, file_content: str) -> str:
     """
     Detect document type from S3 key prefix or file content heuristics.
@@ -187,7 +190,9 @@ def detect_document_type(s3_key: str, file_content: str) -> str:
 
     # Heuristic: look for keywords in content
     content_lower = file_content.lower()
-    if "invoice" in content_lower and ("vendor" in content_lower or "bill to" in content_lower):
+    if "invoice" in content_lower and (
+        "vendor" in content_lower or "bill to" in content_lower
+    ):
         return "invoice"
     if "receipt" in content_lower or "total:" in content_lower:
         return "receipt"
@@ -278,7 +283,9 @@ Document:
         # Parse JSON response
         try:
             data = json.loads(result_text)
-            return ExtractionResult(success=True, data=data, error=None, latency_ms=latency_ms)
+            return ExtractionResult(
+                success=True, data=data, error=None, latency_ms=latency_ms
+            )
         except json.JSONDecodeError as e:
             return ExtractionResult(
                 success=False,
@@ -397,6 +404,7 @@ Error: {record.error_message}
 # Lambda entry point
 # ---------------------------------------------------------------------------
 
+
 def lambda_handler(event: dict, context: Any) -> dict:
     """
     AWS Lambda handler for S3 event notifications.
@@ -419,7 +427,7 @@ def lambda_handler(event: dict, context: Any) -> dict:
         bucket = record["s3"]["bucket"]["name"]
         key = record["s3"]["object"]["key"]
 
-        logger.info(f"Processing S3 object", extra={"bucket": bucket, "key": key})
+        logger.info("Processing S3 object", extra={"bucket": bucket, "key": key})
 
         # Extract notification email from S3 object tags if available
         notify_email = None
@@ -462,25 +470,29 @@ def lambda_handler(event: dict, context: Any) -> dict:
 
         return {
             "statusCode": 200 if extraction.success else 400,
-            "body": json.dumps({
-                "document_id": document_id,
-                "document_type": document_type,
-                "success": extraction.success,
-                "extraction_status": db_record.extraction_status,
-                "error": extraction.error,
-                "data": extraction.data,
-                "processing_time_ms": total_ms,
-                "dynamodb_saved": db_success,
-                "notification_sent": notify_success,
-            }),
+            "body": json.dumps(
+                {
+                    "document_id": document_id,
+                    "document_type": document_type,
+                    "success": extraction.success,
+                    "extraction_status": db_record.extraction_status,
+                    "error": extraction.error,
+                    "data": extraction.data,
+                    "processing_time_ms": total_ms,
+                    "dynamodb_saved": db_success,
+                    "notification_sent": notify_success,
+                }
+            ),
         }
 
     except Exception as e:
         logger.exception("Unexpected error in document processor")
         return {
             "statusCode": 500,
-            "body": json.dumps({
-                "error": "Internal server error",
-                "details": str(e),
-            }),
+            "body": json.dumps(
+                {
+                    "error": "Internal server error",
+                    "details": str(e),
+                }
+            ),
         }

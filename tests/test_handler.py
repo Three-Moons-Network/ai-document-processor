@@ -10,11 +10,8 @@ import json
 from datetime import datetime
 from unittest.mock import MagicMock, patch
 
-import pytest
 
 from src.handler import (
-    DOCUMENT_TYPES,
-    DocumentRecord,
     detect_document_type,
     extract_with_claude,
     lambda_handler,
@@ -24,6 +21,7 @@ from src.handler import (
 # ---------------------------------------------------------------------------
 # detect_document_type
 # ---------------------------------------------------------------------------
+
 
 class TestDetectDocumentType:
     def test_detect_invoice_by_prefix(self):
@@ -62,6 +60,7 @@ class TestDetectDocumentType:
 # extract_with_claude
 # ---------------------------------------------------------------------------
 
+
 def _mock_anthropic_response(json_str: str) -> MagicMock:
     """Build a mock anthropic.messages.create() response with JSON data."""
     response = MagicMock()
@@ -75,16 +74,20 @@ def _mock_anthropic_response(json_str: str) -> MagicMock:
 class TestExtractWithClaude:
     @patch("src.handler.anthropic.Anthropic")
     def test_successful_invoice_extraction(self, mock_client_cls):
-        mock_response_json = json.dumps({
-            "vendor": "ACME Corp",
-            "invoice_number": "INV-001",
-            "date": "2024-01-15",
-            "amount": "1500.00",
-            "currency": "USD",
-            "total": "1500.00",
-        })
+        mock_response_json = json.dumps(
+            {
+                "vendor": "ACME Corp",
+                "invoice_number": "INV-001",
+                "date": "2024-01-15",
+                "amount": "1500.00",
+                "currency": "USD",
+                "total": "1500.00",
+            }
+        )
         mock_client = MagicMock()
-        mock_client.messages.create.return_value = _mock_anthropic_response(mock_response_json)
+        mock_client.messages.create.return_value = _mock_anthropic_response(
+            mock_response_json
+        )
         mock_client_cls.return_value = mock_client
 
         result = extract_with_claude("Invoice content", "invoice")
@@ -96,15 +99,19 @@ class TestExtractWithClaude:
 
     @patch("src.handler.anthropic.Anthropic")
     def test_successful_receipt_extraction(self, mock_client_cls):
-        mock_response_json = json.dumps({
-            "vendor": "Starbucks",
-            "date": "2024-01-15",
-            "amount": "6.50",
-            "currency": "USD",
-            "category": "Food & Beverage",
-        })
+        mock_response_json = json.dumps(
+            {
+                "vendor": "Starbucks",
+                "date": "2024-01-15",
+                "amount": "6.50",
+                "currency": "USD",
+                "category": "Food & Beverage",
+            }
+        )
         mock_client = MagicMock()
-        mock_client.messages.create.return_value = _mock_anthropic_response(mock_response_json)
+        mock_client.messages.create.return_value = _mock_anthropic_response(
+            mock_response_json
+        )
         mock_client_cls.return_value = mock_client
 
         result = extract_with_claude("Receipt content", "receipt")
@@ -113,14 +120,18 @@ class TestExtractWithClaude:
 
     @patch("src.handler.anthropic.Anthropic")
     def test_successful_contract_extraction(self, mock_client_cls):
-        mock_response_json = json.dumps({
-            "title": "Service Agreement",
-            "parties": ["Company A", "Company B"],
-            "effective_date": "2024-01-01",
-            "contract_type": "Service Agreement",
-        })
+        mock_response_json = json.dumps(
+            {
+                "title": "Service Agreement",
+                "parties": ["Company A", "Company B"],
+                "effective_date": "2024-01-01",
+                "contract_type": "Service Agreement",
+            }
+        )
         mock_client = MagicMock()
-        mock_client.messages.create.return_value = _mock_anthropic_response(mock_response_json)
+        mock_client.messages.create.return_value = _mock_anthropic_response(
+            mock_response_json
+        )
         mock_client_cls.return_value = mock_client
 
         result = extract_with_claude("Contract content", "contract")
@@ -135,7 +146,9 @@ class TestExtractWithClaude:
     @patch("src.handler.anthropic.Anthropic")
     def test_invalid_json_response(self, mock_client_cls):
         mock_client = MagicMock()
-        mock_client.messages.create.return_value = _mock_anthropic_response("not valid json {{{")
+        mock_client.messages.create.return_value = _mock_anthropic_response(
+            "not valid json {{{"
+        )
         mock_client_cls.return_value = mock_client
 
         result = extract_with_claude("Content", "invoice")
@@ -162,6 +175,7 @@ class TestExtractWithClaude:
 # ---------------------------------------------------------------------------
 # lambda_handler
 # ---------------------------------------------------------------------------
+
 
 class TestLambdaHandler:
     @patch("src.handler.send_notification")

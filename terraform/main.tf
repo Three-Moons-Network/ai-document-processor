@@ -169,12 +169,11 @@ resource "aws_s3_bucket_notification" "document_upload" {
 # ---------------------------------------------------------------------------
 
 resource "aws_dynamodb_table" "documents" {
-  name           = local.table_name
-  billing_mode   = "PAY_PER_REQUEST"
-  hash_key       = "document_id"
-  stream_specification {
-    stream_view_type = "NEW_AND_OLD_IMAGES"
-  }
+  name         = local.table_name
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "document_id"
+  stream_enabled   = true
+  stream_view_type = "NEW_AND_OLD_IMAGES"
 
   attribute {
     name = "document_id"
@@ -315,14 +314,14 @@ resource "aws_lambda_function" "processor" {
 
   environment {
     variables = {
-      ENVIRONMENT           = var.environment
-      DYNAMODB_TABLE        = aws_dynamodb_table.documents.name
-      AWS_REGION            = var.aws_region
-      ANTHROPIC_MODEL       = var.anthropic_model
-      MAX_TOKENS            = tostring(var.max_tokens)
-      ANTHROPIC_API_KEY     = var.anthropic_api_key
-      SES_SENDER_EMAIL      = var.ses_sender_email
-      LOG_LEVEL             = var.environment == "prod" ? "WARNING" : "INFO"
+      ENVIRONMENT       = var.environment
+      DYNAMODB_TABLE    = aws_dynamodb_table.documents.name
+      AWS_REGION        = var.aws_region
+      ANTHROPIC_MODEL   = var.anthropic_model
+      MAX_TOKENS        = tostring(var.max_tokens)
+      ANTHROPIC_API_KEY = var.anthropic_api_key
+      SES_SENDER_EMAIL  = var.ses_sender_email
+      LOG_LEVEL         = var.environment == "prod" ? "WARNING" : "INFO"
     }
   }
 
@@ -373,7 +372,7 @@ resource "aws_cloudwatch_metric_alarm" "lambda_duration" {
   extended_statistic  = "p99"
   period              = 300
   evaluation_periods  = 2
-  threshold           = var.lambda_timeout * 1000 * 0.8  # 80% of timeout
+  threshold           = var.lambda_timeout * 1000 * 0.8 # 80% of timeout
   comparison_operator = "GreaterThanThreshold"
   treat_missing_data  = "notBreaching"
 
@@ -398,3 +397,4 @@ resource "aws_cloudwatch_metric_alarm" "dynamodb_throttles" {
     TableName = aws_dynamodb_table.documents.name
   }
 }
+                                       
