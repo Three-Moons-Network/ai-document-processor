@@ -169,9 +169,9 @@ resource "aws_s3_bucket_notification" "document_upload" {
 # ---------------------------------------------------------------------------
 
 resource "aws_dynamodb_table" "documents" {
-  name         = local.table_name
-  billing_mode = "PAY_PER_REQUEST"
-  hash_key     = "document_id"
+  name             = local.table_name
+  billing_mode     = "PAY_PER_REQUEST"
+  hash_key         = "document_id"
   stream_enabled   = true
   stream_view_type = "NEW_AND_OLD_IMAGES"
 
@@ -310,7 +310,7 @@ resource "aws_lambda_function" "processor" {
   role          = aws_iam_role.processor.arn
 
   filename         = "${path.module}/../dist/lambda.zip"
-  source_code_hash = filebase64sha256("${path.module}/../dist/lambda.zip")
+  source_code_hash = fileexists("${path.module}/../dist/lambda.zip") ? filebase64sha256("${path.module}/../dist/lambda.zip") : null
 
   environment {
     variables = {
@@ -397,4 +397,4 @@ resource "aws_cloudwatch_metric_alarm" "dynamodb_throttles" {
     TableName = aws_dynamodb_table.documents.name
   }
 }
-                                       
+
