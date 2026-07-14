@@ -1,0 +1,21 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ai-document-processor
+  description: >
+    AI-powered document extraction pipeline — S3 upload triggers Claude to extract structured data from invoices, receipts, and contracts.
+  annotations:
+    github.com/project-slug: Three-Moons-Network/ai-document-processor
+  tags:
+    - ai
+    - aws
+    - document-processing
+    - dynamodb
+    - lambda
+    - python
+    - s3
+    - terraform
+spec:
+  type: service
+  lifecycle: experimental
+  owner: user:linuxlsr
