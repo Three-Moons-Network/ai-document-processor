@@ -18,7 +18,7 @@ import logging
 import os
 import time
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
@@ -290,7 +290,7 @@ Document:
             return ExtractionResult(
                 success=False,
                 data=None,
-                error=f"Invalid JSON from Claude: {str(e)}",
+                error=f"Invalid JSON from Claude: {e!s}",
                 latency_ms=latency_ms,
             )
 
@@ -458,7 +458,7 @@ def lambda_handler(event: dict, context: Any) -> dict:
             extraction_status="success" if extraction.success else "failed",
             error_message=extraction.error,
             processing_time_ms=total_ms,
-            timestamp=datetime.utcnow().isoformat() + "Z",
+            timestamp=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
             notify_email=notify_email,
         )
 

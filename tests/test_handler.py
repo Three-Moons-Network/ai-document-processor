@@ -10,13 +10,11 @@ import json
 from datetime import datetime
 from unittest.mock import MagicMock, patch
 
-
 from src.handler import (
     detect_document_type,
     extract_with_claude,
     lambda_handler,
 )
-
 
 # ---------------------------------------------------------------------------
 # detect_document_type
